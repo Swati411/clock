@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Clock & Timer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .clock-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            min-width: 300px;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .clock-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+        }
+
+        .clock-title {
+            font-size: 18px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .digital-clock {
+            font-size: 72px;
+            font-weight: bold;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 5px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .date-display {
+            font-size: 16px;
+            color: #666;
+            margin-top: 15px;
+            font-weight: 500;
+        }
+
+        .analog-clock {
+            width: 250px;
+            height: 250px;
+            border: 8px solid #667eea;
+            border-radius: 50%;
+            position: relative;
+            margin: 0 auto 20px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(245,245,245,1));
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2), inset 0 2px 5px rgba(255,255,255,0.8);
+        }
+
+        .center-dot {
+            width: 16px;
+            height: 16px;
+            background: #667eea;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            border-radius: 10px;
+            transition: transform 0.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+        }
+
+        .hour-hand {
+            width: 6px;
+            height: 70px;
+            background: linear-gradient(to top, #333, #555);
+            margin-left: -3px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .minute-hand {
+            width: 4px;
+            height: 90px;
+            background: linear-gradient(to top, #666, #888);
+            margin-left: -2px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .second-hand {
+            width: 2px;
+            height: 100px;
+            background: #e74c3c;
+            margin-left: -1px;
+            box-shadow: 0 2px 5px rgba(231, 76, 60, 0.3);
+        }
+
+        .number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .number span {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .number span:nth-child(1) {
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .number span:nth-child(2) {
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .number span:nth-child(3) {
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .number span:nth-child(4) {
+            left: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .timer-section {
+            margin-top: 30px;
+        }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: bold;
+            color: #e74c3c;
+            font-family: 'Courier New', monospace;
+            margin: 20px 0;
+            letter-spacing: 3px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .timer-input {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            width: 100px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .timer-input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        @media (max-width: 768px) {
+            .digital-clock {
+                font-size: 48px;
+            }
+
+            .analog-clock {
+                width: 200px;
+                height: 200px;
+            }
+
+            .clock-card {
+                min-width: 280px;
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Digital Clock -->
+        <div class="clock-card">
+            <div class="clock-title">Digital Clock</div>
+            <div class="digital-clock" id="digitalClock">00:00:00</div>
+            <div class="date-display" id="dateDisplay">Loading...</div>
+        </div>
+
+        <!-- Analog Clock -->
+        <div class="clock-card">
+            <div class="clock-title">Analog Clock</div>
+            <div class="analog-clock">
+                <div class="number">
+                    <span>12</span>
+                    <span>3</span>
+                    <span>6</span>
+                    <span>9</span>
+                </div>
+                <div class="hand hour-hand" id="hourHand"></div>
+                <div class="hand minute-hand" id="minuteHand"></div>
+                <div class="hand second-hand" id="secondHand"></div>
+                <div class="center-dot"></div>
+            </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="clock-card">
+            <div class="clock-title">Timer</div>
+            <input type="number" id="timerInput" class="timer-input" placeholder="Seconds" min="1" max="3600">
+            <div class="timer-display" id="timerDisplay">00:00</div>
+            <div class="timer-controls">
+                <button class="btn-primary" onclick="startTimer()">Start</button>
+                <button class="btn-primary" onclick="pauseTimer()">Pause</button>
+                <button class="btn-secondary" onclick="resetTimer()">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // TIMER STATE MANAGEMENT
+        // ==========================================
+        let timerInterval = null;        // Stores the active interval ID
+        let timerDuration = 0;           // Remaining time in seconds
+        let timerRunning = false;        // Current timer status
+
+        // ==========================================
+        // CLOCK UPDATE FUNCTION
+        // Updates both digital and analog clocks every second
+        // ==========================================
+        function updateClock() {
+            const now = new Date();
+
+            // --- UPDATE DIGITAL CLOCK ---
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('digitalClock').textContent = `${hours}:${minutes}:${seconds}`;
+
+            // --- UPDATE DATE DISPLAY ---
+            const dateOptions = { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            };
+            document.getElementById('dateDisplay').textContent = now.toLocaleDateString('en-US', dateOptions);
+
+            // --- UPDATE ANALOG CLOCK HANDS ---
+            // Calculate rotation angles for each hand
+            const secondDegrees = (now.getSeconds() / 60) * 360;
+            const minuteDegrees = (now.getMinutes() / 60) * 360 + (now.getSeconds() / 60) * 6;
+            const hourDegrees = (now.getHours() % 12) / 12 * 360 + (now.getMinutes() / 60) * 30;
+
+            // Apply rotations to clock hands
+            document.getElementById('secondHand').style.transform = `rotate(${secondDegrees}deg)`;
+            document.getElementById('minuteHand').style.transform = `rotate(${minuteDegrees}deg)`;
+            document.getElementById('hourHand').style.transform = `rotate(${hourDegrees}deg)`;
+        }
+
+        // ==========================================
+        // TIMER FUNCTIONS
+        // ==========================================
+
+        /**
+         * Start the timer countdown
+         * Validates user input and decrements time every second
+         */
+        function startTimer() {
+            // Prevent multiple intervals from running
+            if (timerRunning) return;
+
+            // Initialize timer if not already set
+            if (!timerDuration && timerInterval === null) {
+                const userInput = document.getElementById('timerInput').value;
+                
+                // Validate input
+                if (!userInput || userInput <= 0) {
+                    alert('Please enter a valid duration in seconds');
+                    return;
+                }
+                
+                timerDuration = parseInt(userInput);
+            }
+
+            timerRunning = true;
+
+            // Decrement timer every 1000ms (1 second)
+            timerInterval = setInterval(() => {
+                if (timerDuration > 0) {
+                    timerDuration--;
+                    updateTimerDisplay();
+                } else {
+                    // Timer completed
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    timerRunning = false;
+                    alert('Time\'s up!');
+                    document.getElementById('timerInput').value = '';
+                }
+            }, 1000);
+        }
+
+        /**
+         * Pause the timer without resetting it
+         * Can be resumed by calling startTimer() again
+         */
+        function pauseTimer() {
+            if (timerInterval !== null) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+                timerRunning = false;
+            }
+        }
+
+        /**
+         * Reset the timer to 00:00
+         * Clears input field and stops countdown
+         */
+        function resetTimer() {
+            pauseTimer();
+            timerDuration = 0;
+            document.getElementById('timerInput').value = '';
+            document.getElementById('timerDisplay').textContent = '00:00';
+        }
+
+        /**
+         * Format and display remaining time as MM:SS
+         * Uses padStart to ensure two-digit format
+         */
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerDuration / 60);
+            const seconds = timerDuration % 60;
+            document.getElementById('timerDisplay').textContent = 
+                `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        // Update clock immediately and then every 1000ms
+        updateClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>
